@@ -1,5 +1,6 @@
 # VNDS
-Personal attempt at updating the legendary VNDS, as part of a bored weekend project.
+Forked from davidgith1's Vnds android port with my own modifications for the Ayn Thor~ 
+I hope you enjoy~
 
 #Install
 
