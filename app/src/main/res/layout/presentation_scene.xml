@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Scene host shown in the primary activity in Thor builds, so the VN artwork
+  stays on the top screen while the dialogue text stays on the bottom screen (Nintendo-DS
+  style). Ids intentionally match activity_reader.xml's scene views so ReaderActivity can
+  reuse all of its existing scene-update code unchanged.
+-->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/sceneContainer"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@android:color/black">
+
+    <ImageView
+        android:id="@+id/backgroundImage"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="@android:color/black"
+        android:scaleType="fitCenter"
+        android:contentDescription="@null" />
+
+    <FrameLayout
+        android:id="@+id/spriteLayer"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent" />
+
+    <!-- Tap anywhere on the scene to advance the script. -->
+    <View
+        android:id="@+id/tapCatcher"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="@android:color/transparent" />
+
+</FrameLayout>
