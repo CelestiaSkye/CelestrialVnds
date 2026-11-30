@@ -141,14 +141,10 @@ public final class TextLogDialog {
         SpannableStringBuilder sb = new SpannableStringBuilder();
         for (int i = start; i <= end; i++) {
             SaveManager.SavedLine line = entries.get(i);
-            int spanStart = sb.length();
             if (i == markerIndex) {
                 sb.append("▸ ");
             }
-            sb.append(line.text);
-            if (line.bold) {
-                sb.setSpan(new StyleSpan(Typeface.BOLD), spanStart, sb.length(), Spannable.SPAN_EXCLUSIVE_EXCLUSIVE);
-            }
+            AnsiText.append(sb, line.text, line.bold);
             if (i < end) {
                 sb.append("\n");
             }
@@ -168,7 +164,7 @@ public final class TextLogDialog {
         void measure(int width, TextPaint paint) {
             heights = new float[entries.size()];
             for (int i = 0; i < entries.size(); i++) {
-                String text = entries.get(i).text;
+                CharSequence text = AnsiText.render(entries.get(i).text, entries.get(i).bold);
                 StaticLayout layout = StaticLayout.Builder.obtain(text, 0, text.length(), paint, width).build();
                 heights[i] = layout.getHeight();
             }

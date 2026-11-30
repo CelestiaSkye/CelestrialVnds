@@ -555,6 +555,7 @@ public class ReaderActivity extends AppCompatActivity implements VnEngine.Listen
         if (destroyingReader || isFinishing() || scenePresentation != lost || dialogueRoot == null) return;
         scenePresentation = null;
         dualScreenScene = false;
+        applyArtworkFullscreen();
         View placeholder = dialogueRoot.findViewById(R.id.sceneContainer);
         ViewGroup parent = (ViewGroup) placeholder.getParent();
         int index = parent.indexOfChild(placeholder);
@@ -693,6 +694,7 @@ public class ReaderActivity extends AppCompatActivity implements VnEngine.Listen
     private void closeOverlay() {
         overlayShowing = false;
         resumeForOverlay();
+        applyArtworkFullscreen();
     }
 
     /** Freezes Auto-advance and any playing music/sfx so they don't keep running underneath an
@@ -919,7 +921,28 @@ public class ReaderActivity extends AppCompatActivity implements VnEngine.Listen
         return super.onKeyUp(keyCode, event);
     }
 
+    /** Only the primary reader window is immersive; the dialogue presentation is untouched. */
+    private void applyArtworkFullscreen() {
+        androidx.core.view.WindowInsetsControllerCompat controller =
+                androidx.core.view.WindowCompat.getInsetsController(getWindow(), getWindow().getDecorView());
+        int bars = androidx.core.view.WindowInsetsCompat.Type.systemBars();
+        if (dualScreenScene && Prefs.isImmersiveArtwork(this)) {
+            controller.setSystemBarsBehavior(androidx.core.view.WindowInsetsControllerCompat
+                    .BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE);
+            controller.hide(bars);
+        } else {
+            controller.show(bars);
+        }
+    }
+
+    @Override
+    public void onWindowFocusChanged(boolean hasFocus) {
+        super.onWindowFocusChanged(hasFocus);
+        if (hasFocus) applyArtworkFullscreen();
+    }
+
     private void applyPrefs() {
+        applyArtworkFullscreen();
         einkMode = Prefs.isEinkMode(this);
         muteAudio = Prefs.isMuteAudio(this);
         if (Prefs.isKeepScreenOn(this)) {
@@ -1116,11 +1139,7 @@ public class ReaderActivity extends AppCompatActivity implements VnEngine.Listen
         SpannableStringBuilder sb = new SpannableStringBuilder();
         for (int i = 0; i < lines.size(); i++) {
             BodyLine line = lines.get(i);
-            int start = sb.length();
-            sb.append(line.text);
-            if (line.bold) {
-                sb.setSpan(new StyleSpan(Typeface.BOLD), start, sb.length(), Spannable.SPAN_EXCLUSIVE_EXCLUSIVE);
-            }
+            AnsiText.append(sb, line.text, line.bold);
             if (i < lines.size() - 1) {
                 sb.append("\n");
             }
@@ -1544,7 +1563,7 @@ public class ReaderActivity extends AppCompatActivity implements VnEngine.Listen
 
     private Button buildTextChoiceButton(String text) {
         Button button = new Button(choicesPanel.getContext());
-        button.setText(text);
+        button.setText(AnsiText.render(text, false));
         button.setAllCaps(false);
         button.setTextColor(ContextCompat.getColorStateList(this, R.color.choice_button_text));
         applyChoiceButtonChrome(button);
@@ -1577,7 +1596,7 @@ public class ReaderActivity extends AppCompatActivity implements VnEngine.Listen
                 new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
         textLp.leftMargin = dp(12);
         textView.setLayoutParams(textLp);
-        textView.setText(text);
+        textView.setText(AnsiText.render(text, false));
         textView.setTextColor(ContextCompat.getColorStateList(this, R.color.choice_button_text));
         textView.setGravity(Gravity.START | Gravity.CENTER_VERTICAL);
 
@@ -2063,6 +2082,7 @@ public class ReaderActivity extends AppCompatActivity implements VnEngine.Listen
         if (dualScreenScene && scenePresentation != null && !scenePresentation.isShowing()) {
             restoreCombinedReader(scenePresentation);
         }
+        applyArtworkFullscreen();
         // Don't un-freeze behind a dialog/menu that's still showing -- its own close callback
         // (closeOverlay()) is what's responsible for that.
         if (!overlayShowing) {
